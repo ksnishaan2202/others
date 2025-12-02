@@ -1,0 +1,99 @@
+Solution: Use TWO SSH keys and an SSH config
+
+You will have:
+
+Old GitHub account → old SSH key
+
+New GitHub account → new SSH key
+
+Both accounts work independently.
+
+🔥 STEP 1 — Create a NEW SSH key for your new account
+
+Run:
+
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_new -C "your-new-email@example.com"
+
+
+Press enter for all prompts.
+
+Add it:
+
+ssh-add ~/.ssh/id_ed25519_new
+
+🔥 STEP 2 — Create SSH config file to separate accounts
+
+Open config file:
+
+nano ~/.ssh/config
+
+
+Paste this EXACTLY:
+
+# OLD GitHub account
+Host github.com-old
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519
+    IdentitiesOnly yes
+
+# NEW GitHub account
+Host github.com-new
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/id_ed25519_new
+    IdentitiesOnly yes
+
+
+Save:
+
+Press Ctrl + O
+
+Press Enter
+
+Press Ctrl + X
+
+🔥 STEP 3 — Add NEW SSH key to GitHub
+
+Show key:
+
+cat ~/.ssh/id_ed25519_new.pub
+
+
+Copy → Go to GitHub →
+Settings → SSH and GPG Keys → New SSH Key
+Paste and save.
+
+🔥 STEP 4 — Fix your repo to use the NEW account
+
+In your repo (others):
+
+Check remote:
+
+git remote -v
+
+
+Then set it to use the new Host (github.com-new):
+
+git remote set-url origin git@github.com-new:ksnishaan2202/others.git
+
+
+Check again:
+
+git remote -v
+
+
+It should show:
+
+git@github.com-new:ksnishaan2202/others.git
+
+🔥 STEP 5 — Test authentication for NEW account
+ssh -T git@github.com-new
+
+
+Expected:
+
+Hi ksnishaan2202! You've successfully authenticated...
+
+🎉 NOW you can push using the new account without affecting the old one
+git push origin main
